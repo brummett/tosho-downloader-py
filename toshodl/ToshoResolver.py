@@ -28,16 +28,19 @@ class ToshoResolver(HttpClient):
                 self.print(f'Got response { response.status_code } for id { self.id }\n')
                 data = response.json()
 
-                if data['status'] not in complete_statuses:
-                    self.print(f"Item with id { self.id } is not complete: { data['status'] }\n")
+                # See if at least one of the files has "links"
+                has_links = False
+                for f in data.get('files', []):
+                    links = f.get('links', {})
+                    for k,v in links.items():
+                        has_links = True
+                        if type(v) is not list:
+                            links[k] = [ v ]
+
+                if not has_links:
+                    self.print(f"Item with id { self.id } is not complete: { data['status'] } and has no links\n")
                     return None
-                else:
-                    # Canonicalize the "links" values so it's always a list, perhaps of even one item
-                    for f in data['files']:
-                        links = f.get('links', {})
-                        for k,v in links.items():
-                            if type(v) is not list:
-                                links[k] = [ v ]
+
             except httpx.ConnectTimeout:
                 self.print(f'*** Timeout getting id { self.id } from tosho\n')
                 continue

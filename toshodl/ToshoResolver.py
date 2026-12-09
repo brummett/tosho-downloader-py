@@ -41,7 +41,7 @@ class ToshoResolver(HttpClient):
                     self.print(f"Item with id { self.id } is not complete: { data['status'] } and has no links\n")
                     return None
 
-            except httpx.ConnectTimeout:
+            except (httpx.ConnectTimeout, httpx.ReadTimeout):
                 self.print(f'*** Timeout getting id { self.id } from tosho\n')
                 continue
 
@@ -53,7 +53,7 @@ class ToshoResolver(HttpClient):
 
         data = await self.query_tosho()
         if data is None:
-            self.print('*** No response from tosho about id { self.id }\n')
+            self.print(f'*** No response from tosho about id { self.id }\n')
             return
 
         # The 'files' key will be a list of hashes, each of which looks like:
